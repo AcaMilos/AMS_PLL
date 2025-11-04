@@ -1,0 +1,23 @@
+//Verilog-AMS HDL for "PHASE_LOCKED_LOOP", "v_pulse_digital" "verilogams"
+
+`include "constants.vams"
+`include "disciplines.vams"
+`timescale 100ps/1ps
+
+module v_pulse_digital (V_pulse);
+	output V_pulse;
+	reg V_pulse;
+
+	parameter real freq = 10G;
+	real Tclk = 1;
+	
+	initial begin
+		V_pulse = 1;			//start with clock at one
+		Tclk = (1e8/freq);	//poluperioda
+	end
+
+	always #(Tclk/2) begin
+		V_pulse = ~V_pulse;
+	end
+
+endmodule

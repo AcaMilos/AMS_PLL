@@ -1,0 +1,13 @@
+Starting Single Run, Sweeps and Corners...
+
+Current time: Tue Feb 15 21:31:18 2022 
+Best design point: 1
+Design specs: 
+	PHASE_LOCKED_LOOP:PHASE_FREQUENCY_DETECTOR_TB:1	corner	Nominal - 
+Design parameters: 
+
+ExplorerRun.0
+Number of points completed: 1
+Number of simulation errors: 0
+ExplorerRun.0 completed. 
+Current time: Tue Feb 15 21:31:36 2022 

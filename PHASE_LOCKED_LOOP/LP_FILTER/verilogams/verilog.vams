@@ -1,0 +1,26 @@
+//Verilog-AMS HDL for "PHASE_LOCKED_LOOP", "LP_FILTER" "verilogams"
+
+`include "constants.vams"
+`include "disciplines.vams"
+
+//filter NF treceg reda
+
+module LP_FILTER (in, out);
+	input in;
+	output out;
+
+	ground gnd;
+	electrical in, out, gnd;
+	electrical v1;//cvor u grani b izmedju Rb i Cb
+
+	parameter real Ra = 27.37k, Rc = 1k;//Ra je R1 iz izvestaja, Rc je R3
+	parameter real Cb = 55p, Ca = 370p, Cc =342p;//Ca je C1, Cb je C2, Cc je C3
+
+	analog begin
+		I(in,gnd) <+ Cb * ddt(V(in,gnd));
+		V(in,v1) <+ Ra * I(in,v1);
+    		I(v1,gnd) <+ Ca * ddt(V(v1,gnd));
+    		I(out,gnd) <+ Cc * ddt(V(out,gnd));
+    		V(in,out) <+ Rc * I(in,out);
+  	end
+endmodule

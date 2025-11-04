@@ -1,0 +1,32 @@
+//Verilog-AMS HDL for "PHASE_LOCKED_LOOP", "VCO2" "verilogams"
+
+`include "constants.vams"
+`include "disciplines.vams"
+
+module VCO2 (VCO_in, VCO_out);
+
+	input VCO_in;
+	output VCO_out;
+	electrical VCO_in;
+	reg VCO_out;
+
+	parameter real center_freq = 1M from (0:inf); //centralna ucestanost
+	parameter real vco_gain = 20.0M exclude 0.0; //Promena oscilacija na izlazu po voltu ulaznog napona
+	parameter integer vco_ppc = 40 from (0:inf); //vco points per cycle
+
+	real freq;
+	real clk_delay;
+
+	initial begin
+		freq = center_freq; 
+		VCO_out = 1;					//start with clock at one
+		clk_delay = (0.5e9/freq);		//A delay of one-half cycle
+	end
+
+	always #(clk_delay) begin
+		VCO_out = ~VCO_out; 			// invert every half cycle
+		freq = center_freq + vco_gain * V(VCO_in); //update freq value
+		clk_delay = (0.5e9/freq); 	//and half cycle delay (sampling)
+	end
+
+endmodule

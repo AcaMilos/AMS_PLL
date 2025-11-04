@@ -1,0 +1,14 @@
+Starting Single Run, Sweeps and Corners...
+
+Current time: Wed Feb 16 11:33:33 2022 
+Best design point: 1
+Design specs: 
+	PHASE_LOCKED_LOOP:LP_FILTER_TB:1	corner	Nominal - 
+	phase(VF("LPF_IN"))		Error	No
+Design parameters: 
+
+ExplorerRun.0
+Number of points completed: 1
+Number of simulation errors: 1
+ExplorerRun.0 completed. 
+Current time: Wed Feb 16 11:33:51 2022 

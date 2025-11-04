@@ -1,0 +1,71 @@
+//Verilog-AMS HDL for "PHASE_LOCKED_LOOP", "PHASE_FREQUENCY_DETECTOR" "verilogams"
+
+`include "constants.vams"
+`include "disciplines.vams"
+
+module PHASE_FREQUENCY_DETECTOR (ref,div,out);
+	input ref, div;
+	output out;
+	electrical ref, div, out;
+
+	parameter real Vdd = 1.8 from (0 : inf);
+	parameter real limit = 0.9 from (0 : inf);
+
+	real reset;
+	real up;//prati uzlazu ivicu ref signala (dizi ucestanost ako se prvo ref desio)
+	real down;//prati uzlaznu ivicu div signala (spustaj ucestanost ako se prvo div desio
+
+	analog begin
+		@(initial_step) begin
+			up = 0;
+			down = 0;
+			reset = 0;		
+		end
+
+		//resetujemo pamcenje nakon sto detektujemo obe uzlazne ivice (i kod ref i kod div)
+		if(up != 0 & down != 0) begin
+			reset = 1;
+		end
+		else begin
+			reset = 0;
+		end
+	
+		//pamtimo/brisemo uzlaznu ivicu ref signala
+		//argument 1 u okviru cross znaci da reagujemo na uzlaznu ivicu signala V(ref) - limit
+		@(cross(V(ref) - limit, 1) or cross(reset - 0.5, 1)) begin
+			if(reset != 0) begin
+				up = 0;
+			end
+			else begin
+				up = 1;
+			end
+		end	
+
+		//pamtimo/brisemo uzlaznu ivicu div signala
+		@(cross(V(div) - limit, 1) or cross(reset - 0.5, 1)) begin
+			if(reset != 0) begin
+				down = 0;
+			end
+			else begin
+				down = 1;
+			end
+		end
+		
+		//ponasanje izlaza e(t)
+		//ako se prvo desila uzlazna ref signala, pojacavaj frekfenciju na izlazu
+		//tako sto e(t) postaje Vdd cime ce se pojacati napon na ulazu VCO (koji kontrolise VCO)
+		if(up != 0 & down == 0) begin
+			V(out) <+ Vdd;		
+		end
+		//ako se prvo desila uzlazna div signala, smanjuj frekfenciju na izlazu
+		//tako sto e(t) postaje Vdd cime ce se smanjiti napon na ulazu VCO (koji kontrolise VCO)
+		else if(up == 0 & down != 0) begin
+			V(out) <+ -Vdd;
+		end
+		//ako nista, ne diramo nista
+		else begin
+			V(out) <+ 0;
+		end
+	end
+
+endmodule

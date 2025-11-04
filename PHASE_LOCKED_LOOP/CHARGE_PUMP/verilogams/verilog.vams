@@ -1,0 +1,63 @@
+//Verilog-AMS HDL for "PHASE_LOCKED_LOOP", "charge_pump" "verilogams"
+
+`include "constants.vams"
+`include "disciplines.vams"
+
+module CHARGE_PUMP(in,out);
+	input in;
+	output out;
+	electrical in, out;
+
+	real i_out;
+	parameter real Icp = 0.1e-3;//struja charge pumpe
+	parameter real Vmax = 10;//napon na izalzu kada ukljucujemo i struju curenja u ukupnu iz CP
+	parameter real Vmin = -10;//analogno Vmax
+	parameter real R_leak = 1e+07;//otpornost koja se pruza struji curenja koja bi da protice od Vcp_out ka gnd ili vdd
+	parameter real vdd = 1.8;//napon napajanja
+
+	analog begin
+		@(initial_step) begin
+			i_out = 0;
+		end
+
+		//Ako je napon na izlazu relativno mali, tada je struja Icp
+		//samo struja polarisanih tranzistora
+		if((V(out) > Vmin) & (V(out) < Vmax)) begin
+			if(V(in) > vdd/2) begin
+				i_out = -Icp;//minus zato sto se u cadence gleda da tada struja izlazi iz tog cvora
+			end
+			else if(V(in) < -vdd/2) begin
+				i_out = Icp;//plus zato sto se u cadence gleda kao da tada struja uvire u taj cvor
+			end
+			else begin
+				i_out = 0;	
+			end	
+		end
+		//Ako napon na izlazu CP prekoraci Vmax, tada racunamo i struju koja protice od 
+		//napona na Vcp_out koji je veliki pa ima struja curenja ka gnd ili vdd
+		else if(V(out) >= Vmax) begin
+			if(V(in) > vdd/2) begin
+				i_out = -Icp - (V(out)/R_leak);//minus zato sto se u cadence gleda da tada struja izlazi iz tog cvora
+			end
+			else if(V(in) < -vdd/2) begin
+				i_out = Icp + (V(out)/R_leak);//plus zato sto se u cadence gleda kao da tada struja uvire u taj cvor
+			end
+			else begin
+				i_out = 0;	
+			end	
+		end
+		else begin
+			if(V(in) > vdd/2) begin
+				i_out = -Icp - (V(out)/R_leak);//minus zato sto se u cadence gleda da tada struja izlazi iz tog cvora
+			end
+			else if(V(in) < -vdd/2) begin
+				i_out = Icp + (V(out)/R_leak);//plus zato sto se u cadence gleda kao da tada struja uvire u taj cvor
+			end
+			else begin
+				i_out = 0;	
+			end	
+		end
+
+		I(out) <+ i_out;
+	end
+endmodule

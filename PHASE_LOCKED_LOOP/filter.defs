@@ -1,0 +1,12 @@
+`include "constants.vams"
+`include "disciplines.vams"
+
+`define LP1(Vin, Nout, Wp) V(Nout) <+ idt(Wp * (Vin - V(Nout)), Vin)
+`define HP1(Vin, Nout, Wp) V(Nout) <+ Vin - idt(Wp * V(Nout), 0)
+`define LP2(Vin, Nout, Wp, Dp) V(Nout) <+ idt(Wp * (idt(Wp * (Vin - V(Nout)), 0) - 2 * Dp * V(Nout)), Vin)
+`define HP2(Vin, Nout, Wp, Dp) V(Nout) <+ Vin - idt(Wp * (Dp * V(Nout) + idt(Wp * V(Nout), 0)),0)
+`define BP2(Vin, Nout, Wp, Dp) V(Nout) <+ idt(Wp * (2 * Dp * (Vin - V(Nout)) - idt(Wp * V(Nout), 0)), 0)
+`define BS2(Vin, Nout, Wp, Dp) V(Nout) <+ Vin + idt(Wp * (idt(Wp * (Vin - V(Nout)), 0) - 2 * Dp * V(Nout)), 0)
+`define SPSZ(Vin, Nout, Wp, Wz) V(Nout) <+ (Vin) * Wp / Wz + idt(Wp * (Vin - V(Nout)), (Vin) * (1 - Wp / Wz))
+`define CPSZ(Vin, Nout, Wp, Dp, Wz) V(Nout) <+ idt(Wp * Wp * ((Vin) / Wz - V(Nout) * 2 * Dp / Wp + idt(Vin - V(Nout), 0)), Vin)
+`define CPCZ(Vin, Nout, Wp, Dp, Wz, Dz) V(Nout) <+ (Vin) * Wp * Wp / Wz / Wz + idt(Wp * Wp * ((Vin) * 2 * Dz / Wz - V(Nout) * 2 * Dp / Wp) + idt(Vin - V(Nout), 0), Vin * (1 - Wp * Wp / Wz / Wz))

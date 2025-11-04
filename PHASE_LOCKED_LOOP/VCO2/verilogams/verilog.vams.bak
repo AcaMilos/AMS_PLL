@@ -1,0 +1,44 @@
+//Verilog-AMS HDL for "PHASE_LOCKED_LOOP", "VCO2" "verilogams"
+
+`include "constants.vams"
+`include "disciplines.vams"
+`timescale 100ps/1ps//timstep je prvo, drugo je timescale
+
+module VCO2 (in, out);
+
+	input in;
+	output out;
+	electrical in, out;
+	
+	parameter real vdd = 1.8 from (0:inf);
+	parameter real vee = 0;
+	parameter real center_freq = 5M from (0:inf); //centralna ucestanost
+	parameter real vco_gain = 4.0M exclude 0.0; //Promena oscilacija na izlazu po voltu ulaznog napona
+	parameter integer vco_ppc = 60 from (0:inf); //vco points per cycle
+	reg vco_out = 0;
+
+	real freq;
+	real Nclk;
+	
+	initial begin
+		vco_out = 0;
+		freq = center_freq; 
+		Nclk = (1e10/freq);		//jedna perioda Tclk = Nclk * timestep
+	end
+
+	always #(Nclk/2) begin
+		vco_out = ~vco_out;
+		freq = center_freq + vco_gain * V(in); //update freq value
+		Nclk = (1e10/freq); 	//and half cycle delay (sampling)
+	end
+		
+	analog begin
+		if(vco_out > 0) begin
+			V(out) <+ vdd;
+		end
+		else begin
+			V(out) <+ vee;
+		end
+		$bound_step (1/(vco_ppc * freq)); // prikazivanje sinusoide
+	end
+endmodule

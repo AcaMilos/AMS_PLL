@@ -1,0 +1,32 @@
+//Verilog-AMS HDL for "PHASE_LOCKED_LOOP", "FREQ_DIVIDER" "verilogams"
+
+`include "constants.vams"
+`include "disciplines.vams"
+
+module FREQ_DIVIDER (in, out);
+
+	input in;
+	output out;
+	electrical in, out;
+	parameter real vh = +1.8; //podesava se amplituda
+	parameter real vl = 0; //podesava se amplituda
+	parameter real vth = (vh + vl) / 2;
+	parameter integer ratio = 10 from [2:inf); //broj sa koliko delimo ucestanost
+	parameter integer dir = 1 from [-1:1] exclude 0;// dir = +1 for positive edge trigger, or -1 for negative edge triger
+
+	parameter real tt = 1p from (0:inf);
+	parameter real td = 0 from [0:inf);
+	integer count, n;
+	
+	analog begin 
+		@(cross(V(in) - vth, dir)) begin//pratimo uzlaznu ivicu signala koji stize od VCO
+			count = count + 1;//uvecavamo counter za jedan
+			if (count >= ratio)//kada izbrojimo dovoljno perioda resetujemo
+				count = 0;	  //counter i postavljamo 
+				n = (2 * count >= ratio);//uslov n = 1 koji ukazuje da je proslo pola periode i da treba da se generise promena na izlazu V(out)
+		end
+
+	V(out) <+ transition(n ? vh : vl, td, tt);//svaki put kada se generise signal n, tj da treba da se odigra ivica na izlazu FD, to se i desava
+
+	end
+endmodule
